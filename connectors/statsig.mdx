@@ -1,0 +1,23 @@
+---
+title: "Statsig"
+sidebarTitle: "Statsig"
+description: "Share a read-only Console key so Pavo can learn from your Statsig experiments, metrics, and gates."
+---
+
+Pavo learns from your Statsig project, its experiments, metrics, and feature gate. So your team can ask what you tested, why, and what shipped.
+
+## Setup
+
+1. In Statsig, go to **Project Settings → Keys & Environments → Generate New Key**
+2. Select Key Type as **Console** and check **Make Read only** Checkbox then Click **Create.**
+3. Copy the key (it starts with console-).
+4. You can Ask someone at pavo to do the below steps for you and share them the key or put it yourself.
+5. Go to `<instance>`.pavoai.com/settings/workspace-connectors
+6. In Pavo, go to **Connectors → Statsig**
+7. Paste the key in the designated place, and click **Sync now**.
+
+That's it. Pavo ingests every experiment, metric, and feature gate in that project.
+
+<Note>
+  **Pavo only reads (that's why the key is read-only); it never changes anything in Statsig.**
+</Note>

@@ -1,0 +1,58 @@
+---
+title: "BigQuery"
+sidebarTitle: "BigQuery"
+description: "Create a service account and grant Pavo read access to your BigQuery data."
+---
+
+## BigQuery Access Setup
+
+### Step 1: Create a New Service Account in the GCP project you want Pavo to access
+
+For example: `<sa_name>@<project>.iam.gserviceaccount.com`
+
+### Step 2: Grant BigQuery Permissions
+
+In case of BQ data in multiple projects, grant the created SA access across all the projects.
+
+- In the Google Cloud Console, switch to the project that contains the BigQuery data you want us to read.
+- In the left navigation bar, go to **IAM & Admin → IAM**.
+- Click **Grant access**
+- In **New principals**, enter: name of the created sa `<sa_name>@<project>.iam.gserviceaccount.com`
+- In **Role**, add the following roles (you may need to add multiple):
+
+**BigQuery Metadata Viewer**<br />_Category:_ BigQuery → BigQuery Metadata Viewer<br />_Role ID:_ roles/bigquery.metadataViewer
+
+If you prefer CLI:
+
+```bash
+gcloud projects add-iam-policy-binding <CUSTOMER_PROJECT_ID> \
+--member="serviceAccount:<sa_name>@<project>.iam.gserviceaccount.com" \
+--role="roles/bigquery.metadataViewer"
+```
+
+**BigQuery Job User**<br />_Category:_ BigQuery → BigQuery Job User<br />_Role ID:_ roles/bigquery.jobUser
+
+If you prefer CLI:
+
+```bash
+gcloud projects add-iam-policy-binding <CUSTOMER_PROJECT_ID> \
+--member="serviceAccount:<sa_name>@<project>.iam.gserviceaccount.com" \
+--role="roles/bigquery.jobUser"
+```
+
+**BigQuery Resource Viewer**<br />_Category:_ BigQuery → BigQuery Resource Viewer<br />_Role ID:_ roles/bigquery.resourceViewer<br />(This role includes the bigquery.jobs.listAll permission required to query INFORMATION\_SCHEMA.JOBS / JOBS\_BY\_PROJECT.)
+
+If you prefer CLI:
+
+```bash
+gcloud projects add-iam-policy-binding <CUSTOMER_PROJECT_ID> \
+--member="serviceAccount:<sa_name>@<project>.iam.gserviceaccount.com" \
+--role="roles/bigquery.resourceViewer"
+```
+
+- Click **Save**.
+
+### Step 3: Create Analysis Dataset \[IMPORTANT\]
+
+1. **Required**: Create a new BigQuery dataset by the name '**pavo\_dataset**' (Use this _specific name_ for the dataset, this will be used for temporary tables during analysis)
+2. **Required**: Grant the Pavo service account the _BigQuery Data Editor_ role for this dataset
