@@ -1,0 +1,59 @@
+---
+title: "MintMCP"
+sidebarTitle: "MintMCP"
+description: "Give Pavo an agent identity on your MintMCP gateway so its agents can use the tools you already expose there."
+---
+
+Connect your MintMCP gateway to let Pavo's agents use the tools your MintMCP admin exposes, for example GitHub and BigQuery, without handing Pavo any of those systems' credentials. Pavo connects with **one agent identity** you create for it, calls only tools marked **read-only**, and reads the gateway live on demand. Nothing is synced or copied into Pavo ahead of time.
+
+Three steps, ~10 minutes, done by a **MintMCP admin**:
+
+1. **Create an agent identity** for Pavo in MintMCP.
+2. **Check what the identity can see** behind the gateway.
+3. **Connect in Pavo.**
+
+## 1. Create an agent identity (MintMCP)
+
+In MintMCP, open the gateway Pavo should use, then _Agent identities → Create_:
+
+1. Name it e.g. pavo.
+2. Attach the connections Pavo may use, and switch off any tools it should not see.
+3. On the identity's **Agent Setup** tab, copy the **MCP Server URL**. It ends in `/mcp`.
+4. Pick one authentication method:
+   - **Agent key** (quicker to trial): _Create key_, and copy the key. It is shown only once.
+   - **M2M client** (suits rotation policies): _Create M2M client_, and copy the **client ID** and **client secret**. Pavo exchanges them for short-lived access tokens on its own.
+
+## 2. Check what the identity can see
+
+The gateway forwards Pavo's calls under the permissions of each attached connection, so Pavo sees exactly what those connections can see, nothing more. Two things to check before you connect:
+
+- **GitHub**: the GitHub connection behind the gateway is authorized as a GitHub account or app. Authorize it against the organization or repositories that hold the code you want Pavo to read, with read-only permissions. A personal account exposes that person's repositories, not your organization's.
+- **Google BigQuery**: Google's BigQuery MCP server needs one role beyond the usual BigQuery roles. Grant the service account **MCP Tool User** (`roles/mcp.toolUser`) on the project, plus **BigQuery Job User** and read access (**BigQuery Data Viewer**, or dataset-level Reader) on the datasets Pavo may query. Datasets without read access stay invisible, which is the simplest way to keep unrelated data out of scope.
+
+```bash
+gcloud projects add-iam-policy-binding <PROJECT_ID> \
+  --member="serviceAccount:<sa_name>@<project>.iam.gserviceaccount.com" \
+  --role="roles/mcp.toolUser"
+```
+
+Any other connection needs whatever its own MCP server requires; if a tool works from MintMCP's test panel with this identity, it works for Pavo.
+
+## 3. Connect in Pavo
+
+1. Go to https://`<your_company>`.pavoai.dev/settings/workspace-connectors.
+2. Under **Browse Connectors**, click **MintMCP** and choose the card for your authentication method.
+3. Enter the **MCP Server URL** from Step 1.
+4. Enter the **agent key**, or the **client ID** and **client secret**. Leave **Token endpoint** blank unless your admin gave you a different one; Pavo derives it from the server URL.
+5. Click **Connect**.
+
+Pavo opens a session to the gateway right away and lists the tools it exposes. If the gateway rejects the credential, nothing is saved and you see an error; fix the identity in MintMCP and try again.
+
+**Good to know**
+
+- There is no sync. Every agent call goes to the gateway live, so tool changes your admin makes in MintMCP apply on the next run.
+- Pavo refuses tools the gateway marks destructive or not read-only, even if the identity is allowed to call them. It never writes to the systems behind the gateway.
+- One gateway per Pavo workspace. If you save a second MintMCP connector, the newest one is the active one; remove the old one first for a clean switch.
+- BigQuery tools take the GCP project ID as an argument, and the gateway does not reveal it. If a task or book asks which project holds the data, answer with the project ID.
+- Rotate a credential by creating a new key or secret in MintMCP, saving it in Pavo (Connect runs the same live check), then revoking the old one.
+
+Questions or need any help? Reach out and we'll help you set it up.

@@ -48,7 +48,8 @@
           "connectors/bigquery",
           "connectors/confluence",
           "connectors/power-bi",
-          "connectors/statsig"
+          "connectors/statsig",
+          "connectors/mintmcp"
         ]
       }
     ]
